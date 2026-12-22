@@ -40,6 +40,26 @@ loop_hole_radius=1.8; // [0.8:0.1:5]
 engrave_name=false;
 engrave_depth=0.6; // [0.2:0.1:2]
 
+/* [Name tag] */
+// A rounded tag with the name below the snowflake, on the arm opposite the loop
+name_tag=false;
+// Text on the tag (empty = the name above)
+tag_text="";
+// Letter size in mm; shrinks automatically if the text is wider than tag_max_width
+tag_text_size=7; // [3:0.5:15]
+// Widest the tag may get, in mm
+tag_max_width=70; // [20:1:200]
+// Space around the text
+tag_padding=2.5; // [1:0.5:6]
+tag_corner_radius=3; // [0.5:0.5:8]
+// Gap between the arm tip and the tag, bridged by a short neck
+tag_neck=4; // [0:0.5:8]
+// Radius of the rounded joint between snowflake and tag
+tag_fillet=1.5; // [0:0.5:6]
+// engraved: cut into the top; raised: stands up from the top (pause for a colour change)
+tag_text_style="engraved"; // [engraved, raised]
+tag_text_depth=0.6; // [0.2:0.1:2]
+
 /* [Output] */
 // 2d gives a flat outline for laser cutting (export as SVG or DXF)
 dimension="3d"; // [3d, 2d]
@@ -153,6 +173,7 @@ module center() {
 module flake2d() {
   difference() {
     union() {
+      if(name_tag) tag_with_joint() union() { for(k=[0:5]) rotate(60*k) arm(); }
       for(k=[0:5]) rotate(60*k) arm();
       center();
       // ring with its corners on the arms, through one of the branch roots
@@ -160,6 +181,7 @@ module flake2d() {
       if(hanger=="loop") translate([R+loop_outer_radius-tip_w,0]) circle(r=loop_outer_radius);
     }
     if(hanger=="loop") translate([R+loop_outer_radius-tip_w,0]) circle(r=loop_hole_radius);
+    if(name_tag && dimension=="2d") tag_text2d();
     if(hanger=="hole") translate([R-max(loop_hole_radius+min_width,R*0.08),0]) circle(r=loop_hole_radius);
   }
 }
@@ -182,6 +204,34 @@ module chamfered() {
   }
 }
 
+// ---------- Name tag ----------
+TAG_TXT=tag_text==""?name:tag_text;
+TAG_FONT="Liberation Sans:style=Bold";
+tag_w0=textmetrics(TAG_TXT,size=tag_text_size,font=TAG_FONT).size[0];
+// Shrink the letters if the tag would get wider than tag_max_width
+TAG_SIZE=tag_text_size*min(1,(tag_max_width-2*tag_padding)/max(tag_w0,0.01));
+TAG_W=max(tag_w0*TAG_SIZE/tag_text_size+2*tag_padding,2*tag_corner_radius+1,R*0.4);
+TAG_H=TAG_SIZE*1.15+2*tag_padding;
+TAG_X=R+tag_neck+TAG_H/2;   // tag centre, on the -x side
+if(name_tag && TAG_SIZE<tag_text_size) echo(str("NOTE: tag text shrunk to ",round(TAG_SIZE*10)/10," mm to fit tag_max_width"));
+if(name_tag && TAG_SIZE<4) echo("NOTE: tag letters are below 4 mm and may not print cleanly: shorten the text or raise tag_max_width");
+// Tag frame: local x along the text, local +y points to the snowflake (up when it hangs)
+module at_tag() { translate([-TAG_X,0]) rotate(-90) children(); }
+module tag_shape() { at_tag() offset(r=tag_corner_radius) square([TAG_W-2*tag_corner_radius,TAG_H-2*tag_corner_radius],center=true); }
+module tag_text2d() { at_tag() text(TAG_TXT,size=TAG_SIZE,halign="center",valign="center",font=TAG_FONT); }
+// The tag, a neck from the arm tip, and rounded fillets where they meet the snowflake.
+// children(): the snowflake, used to round off only the joint region.
+module tag_with_joint() {
+  nw=max(1.5*min_width,1.5*tip_w);
+  tag_shape();
+  seg([-R+tip_w,0],[-TAG_X,0],nw);
+  if(tag_fillet>0) intersection() {
+    offset(r=-tag_fillet) offset(r=tag_fillet) union() { children(); tag_shape(); seg([-R+tip_w,0],[-TAG_X,0],nw); }
+    // only between the arm tip and the tag, so the tip decoration keeps its shape
+    translate([-(R+tag_neck+tag_fillet*1.5),-(TAG_W/2+tag_fillet)]) square([tag_neck+tag_fillet*1.5+0.01,TAG_W+2*tag_fillet]);
+  }
+}
+
 // Name engraving fits only on a solid centre plate
 name_fits=center_style==0 && center_r>8;
 if(engrave_name && !name_fits) echo("NOTE: this snowflake has no solid centre plate big enough for the name; set engrave_name=false or try another seed_override");
@@ -189,7 +239,13 @@ if(engrave_name && !name_fits) echo("NOTE: this snowflake has no solid centre pl
 color(flake_color)
 if(dimension=="2d") flake2d();
 else difference() {
-  chamfered() flake2d();
+  union() {
+    chamfered() flake2d();
+    if(name_tag && tag_text_style=="raised")
+      translate([0,0,thickness-0.01]) linear_extrude(height=tag_text_depth+0.01) tag_text2d();
+  }
+  if(name_tag && tag_text_style=="engraved")
+    translate([0,0,thickness-tag_text_depth]) linear_extrude(height=tag_text_depth+1) tag_text2d();
   if(engrave_name && name_fits)
     translate([0,0,thickness-engrave_depth]) linear_extrude(height=engrave_depth+1)
       resize([center_r*1.3,0],auto=true) text(name,size=5,halign="center",valign="center",font="Liberation Sans:style=Bold");

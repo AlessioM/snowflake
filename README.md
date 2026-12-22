@@ -15,10 +15,15 @@ The same name always gives the same snowflake, and different names give differen
 - Chamfered edges all round, so it feels smooth and catches the light.
 - Works for any text, including spaces, accents and numbers. Upper and lower case count
   (`anna` and `Anna` are different snowflakes).
+- Optional: a rounded name tag below the snowflake, with the name engraved or raised.
 - Optional: the name engraved into the centre (only on snowflakes with a solid centre plate),
   or a 2D outline (SVG or DXF) for laser or vinyl cutting.
 
 ![A snowflake in 3D](images/snowflake_3d.png)
+
+With `name_tag=true` (left to right: engraved, raised, a long name, a short name):
+
+![Snowflakes with name tags](images/name_tag.png)
 
 ## Make your own
 
@@ -57,6 +62,10 @@ renders again and would pick another one.
 | `chamfer_bottom` | 0.2 | Small bottom chamfer: thin lines still grip the bed, and it hides elephant's foot |
 | `hanger` | `loop` | `loop` at one tip, `hole` through one tip, or `none` |
 | `engrave_name` | false | Engrave the name into the centre plate, if there is one |
+| `name_tag` | false | Add a rounded tag with the name below the snowflake, opposite the loop |
+| `tag_text` | (name) | Text on the tag, if it should differ from the name |
+| `tag_text_style` | `engraved` | `engraved` into the tag, or `raised` 0.6 mm (pause for a colour change) |
+| `tag_text_size`, `tag_max_width` | 7, 70 | Letter size; long names shrink to fit the maximum tag width |
 | `dimension` | `3d` | `2d` for a flat outline to export as SVG or DXF |
 
 ## How a name becomes a snowflake
