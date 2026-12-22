@@ -1,5 +1,9 @@
 # Name snowflake
 
+![AI-generated illustration: white snowflake ornaments hanging on a Christmas tree](images/cover_ai_generated.jpg)
+
+*Cover image: AI-generated illustration (Google Gemini), not a photo of a real print.*
+
 A flat, printable snowflake ornament grown from a name. Type a name, a date or any word:
 it is hashed into a seed, and the seed decides every arm tip, branch, twig, plate and centre.
 The same name always gives the same snowflake, and different names give different ones.
