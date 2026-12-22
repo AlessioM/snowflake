@@ -32,12 +32,18 @@ openscad -D 'name="Anna"' -D 'dimension="2d"' -o anna.svg snowflake.scad
 The seed is printed in the console (`Snowflake for "Anna": seed …`). To try numbers instead of
 names, set `seed_override` to anything above 0.
 
+To browse random snowflakes, set `random_seed=true` and render a few times. Each render picks a
+new one and prints `Random snowflake: seed 522448. To keep it, set seed_override=522448`.
+If you like one, copy that number into `seed_override` before exporting, because the export
+renders again and would pick another one.
+
 ## Settings
 
 | Setting | Default | What it does |
 |---|---|---|
 | `name` | `Snowflake` | The text the snowflake is grown from |
 | `seed_override` | 0 | Use this number instead of the name (0 = use the name) |
+| `random_seed` | false | Pick a random snowflake on every render; the console shows its seed, put it into `seed_override` to keep it |
 | `diameter` | 80 | Tip-to-tip size in mm, without the loop |
 | `thickness` | 3 | Height of the print in mm |
 | `arm_width` | 3.2 | Width of the main arms at the centre |

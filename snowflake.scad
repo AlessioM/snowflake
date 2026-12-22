@@ -8,6 +8,9 @@
 name="Snowflake";
 // Set above 0 to use this number instead of the name
 seed_override=0; // [0:1:999999]
+// Ignore the name and pick a random snowflake on every render. The console shows its seed:
+// put that number into seed_override to keep it (the next render picks a new one).
+random_seed=false;
 
 /* [Size] */
 // Tip-to-tip diameter of the snowflake (without the hanging loop)
@@ -51,9 +54,10 @@ function hash_step(h,c)=(h*48271+c*7919+1) % P;
 function hash_str(s,i=0,h=20261222)=i>=len(s)?h:hash_str(s,i+1,hash_step(h,ord(s[i])));
 // Two extra rounds so names that differ in the last letter still differ everywhere
 function mix(h)=hash_step(hash_step(h,len(name)),97);
-SEED=seed_override>0?seed_override:mix(hash_str(name));
+SEED=seed_override>0?seed_override:random_seed?floor(rands(1,1000000,1)[0]):mix(hash_str(name));
 function digits(n)=n<10?str(n):str(digits(floor(n/10)),n%10);
-echo(str("Snowflake for \"",name,"\": seed ",digits(SEED)));
+if(seed_override==0 && random_seed) echo(str("Random snowflake: seed ",digits(SEED),". To keep it, set seed_override=",digits(SEED)));
+else echo(str("Snowflake for \"",name,"\": seed ",digits(SEED)));
 
 RN=rands(0,1,200,SEED);
 function rr(i,a,b)=a+(b-a)*RN[i];
