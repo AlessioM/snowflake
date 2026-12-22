@@ -80,6 +80,7 @@ background (PNG with alpha), ready to place on your own background.
 |---|---|
 | `snowflake.scad` | The design. All settings are at the top. |
 | `models/` | The default snowflake as STL and 3MF. |
+| `models/names/` | Ready-made STLs for one name per letter, Anna to Zoe (same snowflakes as typing those names). |
 | `tools/check_names.py` | Renders many names (or random seeds with `--random 50`) and checks each snowflake prints as one piece. |
 | `tools/stl_check.py` | Volume, bounding box and body count of an ASCII STL. |
 
