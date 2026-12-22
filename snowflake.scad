@@ -20,6 +20,9 @@ thickness=3; // [1.2:0.2:8]
 arm_width=3.2; // [1.6:0.1:8]
 // Narrowest line anywhere (keep it at least 3-4 nozzle widths)
 min_width=1.6; // [0.8:0.1:4]
+// Smallest feature: lines that would stick out less than this past the line they grow from
+// are left out, bumps are made at least this big, and holes smaller than this are filled
+min_segment=1.5; // [0:0.1:6]
 
 /* [Chamfer] */
 // 45 degree chamfer along every top edge, holes included (0 = sharp)
@@ -94,23 +97,29 @@ function blen(i)=let(p=bpos(i),room=min(p*branch_reach,lmax(p,R-tip_w)))
 function bw(i)=max(min_width,aw(bpos(i))*0.8);
 
 // ---------- 2D building blocks ----------
-module seg(a,b,w) { hull() { translate(a) circle(d=w); translate(b) circle(d=w); } }
+// Line from a to b, width w. pw is the width of the line it grows from: the line is only
+// drawn if it sticks out at least min_segment past that line's edge.
+module seg(a,b,w,pw=0) { if(norm(b-a)-pw/2>=min_segment) hull() { translate(a) circle(d=w); translate(b) circle(d=w); } }
 module hexagon(r) { circle(r=r,$fn=6); }
-module hex_ring(r,w) { difference() { hexagon(r+w/2); hexagon(r-w/2); } }
+// Hexagon ring; if its hole would be narrower than min_segment it is filled
+module hex_ring(r,w) { difference() { hexagon(r+w/2); if(2*(r-w/2)*cos(30)>=min_segment) hexagon(r-w/2); } }
+// Diamond width, enlarged so it bulges at least min_segment past a line of width w on each side
+function dwid(wid,w)=max(wid,w+2*min_segment);
 module diamond(at,dir,len,wid) {
   translate(at) rotate(dir) polygon([[0,0],[len/2,wid/2],[len,0],[len/2,-wid/2]]);
 }
 function dirv(a)=[cos(a),sin(a)];
 
 // A line from point a in direction ang, length l, width w, ending in a tip of the given style
-module stem(a,ang,l,w,style,twigs=0,ti=0) {
+// pw: width of the parent line; a stem too short to show is left out with everything on it
+module stem(a,ang,l,w,style,twigs=0,ti=0,pw=0) if(l-pw/2>=min_segment) {
   b=a+l*dirv(ang);
   seg(a,b,w);
-  if(style==1) diamond(b-dirv(ang)*w*0.6,ang,w*3.2,w*2.2);
-  if(style==2) for(t=[-1,1]) seg(b,b+w*1.8*dirv(ang+45*t),max(min_width,w*0.85));
+  if(style==1) let(dw=dwid(w*2.2,w)) diamond(b-dirv(ang)*w*0.6,ang,dw*1.45,dw);
+  if(style==2) for(t=[-1,1]) seg(b,b+w*1.8*dirv(ang+45*t),max(min_width,w*0.85),w);
   // twigs: short lines at 60 degrees on both sides of the stem
   if(twigs>0) for(k=[1:twigs]) let(q=a+l*(0.35+0.4*(k-0.5)/twigs)*dirv(ang),tl=l*rr(60+ti*3+k,0.22,0.35),tw=max(min_width,w*0.8))
-    for(s=[-1,1]) seg(q,q+tl*dirv(ang+60*s),tw);
+    for(s=[-1,1]) seg(q,q+tl*dirv(ang+60*s),tw,w);
 }
 
 // One arm along +x, symmetric about the x axis
@@ -119,12 +128,12 @@ module arm() {
   hull() { circle(d=arm_width); translate([R-tip_w/2,0]) circle(d=tip_w); }
   // arm tip
   tl=R*0.16;
-  if(tip_style==1) diamond([R-tl*1.15,0],0,tl*1.15,tl*0.7);
+  if(tip_style==1) let(dw=dwid(tl*0.7,tip_w)) diamond([R-dw*1.64,0],0,dw*1.64,dw);
   if(tip_style==2) translate([R-tl*0.55,0]) hex_ring(tl*0.42,max(min_width,tip_w*0.9));
-  if(tip_style==3) for(s=[-1,1]) seg([R-tl*1.1,0],[R-tl*1.1,0]+tl*0.9*dirv(30*s),tip_w);
+  if(tip_style==3) for(s=[-1,1]) seg([R-tl*1.1,0],[R-tl*1.1,0]+tl*0.9*dirv(30*s),tip_w,tip_w);
   // side branches, mirrored
   for(s=[-1,1]) for(i=[0:branch_count-1])
-    stem([bpos(i),0],60*s,blen(i),bw(i),branch_tip,blen(i)>R*0.18?twig_count:0,i);
+    stem([bpos(i),0],60*s,blen(i),bw(i),branch_tip,blen(i)>R*0.18?twig_count:0,i,aw(bpos(i)));
   // hexagonal plate around the arm, inside the first branch
   if(plate_on_arm) let(x0=center_r*0.9,x1=p0-bw(0)*0.8,hw=(x1-x0)*0.45)
     if(x1>x0+2) difference() {

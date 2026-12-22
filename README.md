@@ -48,6 +48,7 @@ renders again and would pick another one.
 | `thickness` | 3 | Height of the print in mm |
 | `arm_width` | 3.2 | Width of the main arms at the centre |
 | `min_width` | 1.6 | Narrowest line anywhere (keep it at 3-4 nozzle widths) |
+| `min_segment` | 1.5 | Smallest feature: lines that would stick out less than this past the line they grow from are left out (with anything on them), diamond tips bulge at least this much, and hexagon holes smaller than this are filled |
 | `chamfer_top` | 0.5 | 45° chamfer along every top edge, holes included (0 = sharp) |
 | `chamfer_bottom` | 0.2 | Small bottom chamfer: thin lines still grip the bed, and it hides elephant's foot |
 | `hanger` | `loop` | `loop` at one tip, `hole` through one tip, or `none` |
@@ -67,6 +68,11 @@ renders again and would pick another one.
 4. **Symmetry.** One half arm is drawn, mirrored, and repeated six times. Branches leave the
    arm at 60°, like real snowflakes, and are kept short enough never to cross the neighbouring
    arm's branches or stick out past the tips.
+
+## Transparent renders
+
+`images/transparent/` has the twelve gallery snowflakes as tilted 3D renders on a transparent
+background (PNG with alpha), ready to place on your own background.
 
 ## Files
 
