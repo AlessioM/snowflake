@@ -18,6 +18,12 @@ arm_width=3.2; // [1.6:0.1:8]
 // Narrowest line anywhere (keep it at least 3-4 nozzle widths)
 min_width=1.6; // [0.8:0.1:4]
 
+/* [Chamfer] */
+// 45 degree chamfer along every top edge, holes included (0 = sharp)
+chamfer_top=0.5; // [0:0.1:1.5]
+// Bottom edges: keep it small so thin lines still grip the bed (also hides elephant's foot)
+chamfer_bottom=0.2; // [0:0.1:1]
+
 /* [Hanging] */
 hanger="loop"; // [loop, hole, none]
 loop_outer_radius=4.5; // [2.5:0.5:10]
@@ -145,6 +151,24 @@ module flake2d() {
   }
 }
 
+// Extrude a 2D shape to thickness with 45 degree chamfers on its top and bottom edges:
+// shrink the outline, extrude the middle, and grow it back with a double-cone kernel.
+cm=max(chamfer_top,chamfer_bottom);
+assert(chamfer_top+chamfer_bottom<thickness, "chamfers are taller than the snowflake");
+assert(2*cm<min_width, "chamfer too large for min_width: thin lines would vanish");
+module chamfered() {
+  if(cm==0) linear_extrude(height=thickness,convexity=10) children();
+  else minkowski(convexity=10) {
+    translate([0,0,chamfer_bottom]) linear_extrude(height=thickness-chamfer_top-chamfer_bottom,convexity=10)
+      offset(delta=-cm) children();
+    hull() {
+      translate([0,0,chamfer_top-0.001]) cylinder(h=0.001,r=cm-chamfer_top+0.001,$fn=12);
+      cylinder(h=0.001,r=cm,$fn=12);
+      translate([0,0,-chamfer_bottom]) cylinder(h=0.001,r=cm-chamfer_bottom+0.001,$fn=12);
+    }
+  }
+}
+
 // Name engraving fits only on a solid centre plate
 name_fits=center_style==0 && center_r>8;
 if(engrave_name && !name_fits) echo("NOTE: this snowflake has no solid centre plate big enough for the name; set engrave_name=false or try another seed_override");
@@ -152,7 +176,7 @@ if(engrave_name && !name_fits) echo("NOTE: this snowflake has no solid centre pl
 color(flake_color)
 if(dimension=="2d") flake2d();
 else difference() {
-  linear_extrude(height=thickness,convexity=10) flake2d();
+  chamfered() flake2d();
   if(engrave_name && name_fits)
     translate([0,0,thickness-engrave_depth]) linear_extrude(height=engrave_depth+1)
       resize([center_r*1.3,0],auto=true) text(name,size=5,halign="center",valign="center",font="Liberation Sans:style=Bold");

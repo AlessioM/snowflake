@@ -8,6 +8,7 @@ The same name always gives the same snowflake, and different names give differen
 
 - Prints flat in a few minutes, without supports.
 - Six-fold symmetric, with a hanging loop, about 80 mm across by default.
+- Chamfered edges all round, so it feels smooth and catches the light.
 - Works for any text, including spaces, accents and numbers. Upper and lower case count
   (`anna` and `Anna` are different snowflakes).
 - Optional: the name engraved into the centre (only on snowflakes with a solid centre plate),
@@ -41,6 +42,8 @@ names, set `seed_override` to anything above 0.
 | `thickness` | 3 | Height of the print in mm |
 | `arm_width` | 3.2 | Width of the main arms at the centre |
 | `min_width` | 1.6 | Narrowest line anywhere (keep it at 3-4 nozzle widths) |
+| `chamfer_top` | 0.5 | 45° chamfer along every top edge, holes included (0 = sharp) |
+| `chamfer_bottom` | 0.2 | Small bottom chamfer: thin lines still grip the bed, and it hides elephant's foot |
 | `hanger` | `loop` | `loop` at one tip, `hole` through one tip, or `none` |
 | `engrave_name` | false | Engrave the name into the centre plate, if there is one |
 | `dimension` | `3d` | `2d` for a flat outline to export as SVG or DXF |
